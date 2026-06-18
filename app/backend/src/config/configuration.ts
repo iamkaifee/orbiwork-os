@@ -1,6 +1,6 @@
 export default () => ({
   nodeEnv: process.env.NODE_ENV || 'development',
-  port: parseInt(process.env.APP_PORT, 10) || 4000,
+  port: parseInt(process.env.PORT || process.env.APP_PORT, 10) || 4000,
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
 
   database: {
