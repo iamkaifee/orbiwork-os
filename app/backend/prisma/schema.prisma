@@ -1,0 +1,312 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  HR_MANAGER
+  EMPLOYEE
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  HALF_DAY
+  ON_LEAVE
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  USED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+  CANCELLED
+}
+
+enum LeaveType {
+  SICK
+  CASUAL
+  EMERGENCY
+  ANNUAL
+}
+
+enum NotificationType {
+  ENTRY_REQUEST
+  ENTRY_APPROVED
+  ENTRY_REJECTED
+  EXIT_REQUEST
+  EXIT_APPROVED
+  EXIT_REJECTED
+  TASK_ASSIGNED
+  TASK_UPDATED
+  LEAVE_REQUEST
+  LEAVE_APPROVED
+  LEAVE_REJECTED
+  NOTICE
+  SYSTEM
+}
+
+enum AuditAction {
+  LOGIN
+  LOGOUT
+  CREATE
+  UPDATE
+  DELETE
+  ENTRY_REQUEST
+  ENTRY_APPROVED
+  ENTRY_REJECTED
+  EXIT_REQUEST
+  EXIT_APPROVED
+  EXIT_REJECTED
+  ATTENDANCE_CHECKIN
+  ATTENDANCE_CHECKOUT
+  ACCESS_CODE_GENERATED
+  ACCESS_CODE_USED
+  ACCESS_CODE_EXPIRED
+  PASSWORD_CHANGED
+  PERMISSION_CHANGED
+}
+
+// ─── Models ──────────────────────────────────────────────
+
+model Department {
+  id          String        @id @default(cuid())
+  name        String        @unique
+  description String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  users       User[]
+  designations Designation[]
+}
+
+model Designation {
+  id           String     @id @default(cuid())
+  name         String
+  department   Department @relation(fields: [departmentId], references: [id])
+  departmentId String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  users        User[]
+
+  @@unique([name, departmentId])
+}
+
+model User {
+  id              String      @id @default(cuid())
+  email           String      @unique
+  phone           String?     @unique
+  password        String
+  firstName       String
+  lastName        String
+  avatar          String?
+  role            Role        @default(EMPLOYEE)
+  status          UserStatus  @default(ACTIVE)
+  employeeId      String?     @unique
+  department      Department? @relation(fields: [departmentId], references: [id])
+  departmentId    String?
+  designation     Designation? @relation(fields: [designationId], references: [id])
+  designationId   String?
+  joinedAt        DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  sessions        Session[]
+  attendances     Attendance[]
+  entryRequests   EntryRequest[]
+  exitRequests    ExitRequest[]
+  assignedTasks   Task[]       @relation("AssignedTasks")
+  createdTasks    Task[]       @relation("CreatedTasks")
+  approvedEntries EntryRequest[] @relation("ApprovedEntries")
+  approvedExits   ExitRequest[]  @relation("ApprovedExits")
+  leaves          Leave[]
+  approvedLeaves  Leave[]      @relation("ApprovedLeaves")
+  notifications   Notification[]
+  notices         Notice[]
+  auditLogs       AuditLog[]
+  taskComments    TaskComment[]
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  refreshToken String   @unique
+  ipAddress    String?
+  userAgent    String?
+  deviceInfo   String?
+  isActive     Boolean  @default(true)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Attendance {
+  id           String           @id @default(cuid())
+  user         User             @relation(fields: [userId], references: [id])
+  userId       String
+  date         DateTime         @db.Date
+  checkIn      DateTime?
+  checkOut     DateTime?
+  status       AttendanceStatus @default(ABSENT)
+  workingHours Float?
+  overtime     Float?
+  isLate       Boolean          @default(false)
+  lateMinutes  Int?
+  note         String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([userId, date])
+}
+
+model EntryRequest {
+  id           String        @id @default(cuid())
+  user         User          @relation(fields: [userId], references: [id])
+  userId       String
+  requestedAt  DateTime      @default(now())
+  accessCode   String?
+  codeExpiresAt DateTime?
+  status       RequestStatus @default(PENDING)
+  approvedBy   User?         @relation("ApprovedEntries", fields: [approvedById], references: [id])
+  approvedById String?
+  approvedAt   DateTime?
+  rejectedReason String?
+  usedAt       DateTime?
+  ipAddress    String?
+  note         String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model ExitRequest {
+  id           String        @id @default(cuid())
+  user         User          @relation(fields: [userId], references: [id])
+  userId       String
+  requestedAt  DateTime      @default(now())
+  status       RequestStatus @default(PENDING)
+  approvedBy   User?         @relation("ApprovedExits", fields: [approvedById], references: [id])
+  approvedById String?
+  approvedAt   DateTime?
+  rejectedReason String?
+  reason       String?
+  ipAddress    String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Task {
+  id           String       @id @default(cuid())
+  title        String
+  description  String?
+  priority     TaskPriority @default(MEDIUM)
+  status       TaskStatus   @default(TODO)
+  assignedTo   User?        @relation("AssignedTasks", fields: [assignedToId], references: [id])
+  assignedToId String?
+  createdBy    User         @relation("CreatedTasks", fields: [createdById], references: [id])
+  createdById  String
+  dueDate      DateTime?
+  completedAt  DateTime?
+  attachments  String[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  comments     TaskComment[]
+}
+
+model TaskComment {
+  id        String   @id @default(cuid())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId    String
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Leave {
+  id           String        @id @default(cuid())
+  user         User          @relation(fields: [userId], references: [id])
+  userId       String
+  type         LeaveType
+  startDate    DateTime      @db.Date
+  endDate      DateTime      @db.Date
+  totalDays    Int
+  reason       String
+  status       RequestStatus @default(PENDING)
+  approvedBy   User?         @relation("ApprovedLeaves", fields: [approvedById], references: [id])
+  approvedById String?
+  approvedAt   DateTime?
+  rejectedReason String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Notice {
+  id          String    @id @default(cuid())
+  title       String
+  content     String
+  isActive    Boolean   @default(true)
+  createdBy   User      @relation(fields: [createdById], references: [id])
+  createdById String
+  publishedAt DateTime  @default(now())
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  data      Json?
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  user       User?       @relation(fields: [userId], references: [id])
+  userId     String?
+  action     AuditAction
+  entity     String?
+  entityId   String?
+  oldValue   Json?
+  newValue   Json?
+  ipAddress  String?
+  userAgent  String?
+  metadata   Json?
+  createdAt  DateTime    @default(now())
+}

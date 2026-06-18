@@ -1,0 +1,236 @@
+You are a senior full-stack engineer.
+
+Build a complete production-ready SaaS application called:
+
+ORBIWORK OS — Office Management System
+
+This is a real enterprise-grade system for office control, employee monitoring, attendance, task management, and office security.
+
+-----------------------------------------
+🎯 OBJECTIVE
+-----------------------------------------
+
+Build a full system where:
+
+- Boss can control entire office from dashboard
+- Employees must follow strict attendance rules
+- Office entry requires boss approval + access code
+- Office exit requires approval
+- All employee activity is tracked in real-time
+- Tasks, leave, attendance, discipline are fully managed
+
+This is NOT a demo. This is a production SaaS system.
+
+-----------------------------------------
+⚙️ TECH STACK (MANDATORY)
+-----------------------------------------
+
+Frontend:
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- Shadcn UI
+- React Query
+- Recharts
+- Framer Motion
+
+Backend:
+- NestJS (modular architecture)
+- TypeScript
+- Prisma ORM
+- PostgreSQL
+
+Realtime:
+- Socket.io
+
+Auth:
+- JWT + Refresh Token
+- Role Based Access Control (RBAC)
+
+DevOps:
+- Docker
+- Docker Compose
+- Nginx
+
+-----------------------------------------
+📁 PROJECT STRUCTURE
+-----------------------------------------
+
+/dev → all documentation
+/app → full source code
+
+/app:
+  frontend/
+  backend/
+  prisma/
+  docker/
+  shared/
+  docs/
+
+/dev:
+  architecture.md
+  database-design.md
+  api-design.md
+  system-flow.md
+  security.md
+  ui-ux.md
+  roadmap.md
+
+-----------------------------------------
+👥 ROLES
+-----------------------------------------
+
+1. Super Admin / Boss
+2. HR / Manager
+3. Employee
+
+-----------------------------------------
+⚙️ CORE MODULES
+-----------------------------------------
+
+1. Authentication System
+- Login (Email/Phone)
+- JWT + Refresh Token
+- RBAC permissions
+- Session tracking
+
+2. Employee Management
+- Add/Edit/Delete employees
+- Profiles
+- Department & Designation
+- Status control
+
+3. Attendance System
+Office Time:
+- 09:00 PM to 07:00 AM
+- Late after 09:10 PM
+
+Features:
+- Check-in / Check-out
+- Working hours calculation
+- Late detection
+- Overtime tracking
+
+4. Office Entry Control (VERY IMPORTANT)
+Flow:
+Employee → Entry Request → Boss Approval → Access Code → Verify → Check-in
+
+Rules:
+- One-time access code
+- Time-limited code
+- QR code optional
+- Expired codes invalid
+- All attempts logged
+
+5. Office Exit Control
+Flow:
+Employee → Exit Request → Boss Approval → Verify → Check-out
+
+Rules:
+- No exit without approval
+- Full logging required
+
+6. Task Management
+- Create tasks
+- Assign tasks
+- Priority levels
+- Status tracking
+- File attachments
+
+7. Leave Management
+- Sick / Casual / Emergency leave
+- Approval system
+
+8. Notice Board
+- Company announcements
+- Broadcast system
+
+9. Real-Time Dashboard
+- Present employees
+- Absent employees
+- Late employees
+- Active tasks
+- Pending requests
+(Socket.io real-time updates)
+
+10. Notifications System
+- Entry alerts
+- Exit alerts
+- Task alerts
+- Leave updates
+
+11. Reports System
+- Daily / Weekly / Monthly reports
+- PDF / Excel export
+
+12. Audit Logs (CRITICAL)
+Track everything:
+- Login/logout
+- Entry/exit
+- Attendance
+- Task updates
+- Admin actions
+
+-----------------------------------------
+🔐 SECURITY REQUIREMENTS
+-----------------------------------------
+
+- JWT authentication
+- RBAC roles & permissions
+- Password hashing (Argon2)
+- Rate limiting
+- IP tracking
+- Device tracking
+- Audit logs
+
+-----------------------------------------
+🎨 UI/UX REQUIREMENTS
+-----------------------------------------
+
+- Modern SaaS dashboard design
+- Dark & Light mode
+- Fully responsive (mobile/tablet/desktop)
+- Clean tables & filters
+- Beautiful charts
+- Fast UI performance
+
+-----------------------------------------
+🚀 DEVELOPMENT RULES
+-----------------------------------------
+
+1. Start with Phase 1 only:
+   - Setup project
+   - Folder structure
+   - Database schema
+   - Authentication system
+
+2. Then continue phase by phase:
+   Phase 2 → Employee system
+   Phase 3 → Attendance system
+   Phase 4 → Entry/Exit system
+   Phase 5 → Task system
+   Phase 6 → Dashboard
+   Phase 7 → Reports
+   Phase 8 → Testing & deployment
+
+3. Do NOT skip phases
+4. After each phase, show progress report
+5. Write clean, production-grade code
+6. Maintain modular architecture
+7. Ensure scalability and security
+
+-----------------------------------------
+🎯 FINAL GOAL
+-----------------------------------------
+
+Deliver a complete SaaS product that includes:
+
+- Office control system
+- Employee monitoring system
+- Attendance tracking
+- Secure entry/exit system
+- Task & HR management
+- Real-time dashboard
+- Production-ready architecture
+
+This must be a real deployable enterprise application.

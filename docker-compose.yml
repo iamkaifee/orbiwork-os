@@ -1,0 +1,87 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: orbiwork_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-orbiwork}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-orbiwork_secret}
+      POSTGRES_DB: ${DB_NAME:-orbiwork_db}
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - orbiwork_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: orbiwork_redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    networks:
+      - orbiwork_network
+
+  backend:
+    build:
+      context: ./app/backend
+      dockerfile: Dockerfile
+    container_name: orbiwork_backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - '4000:4000'
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./app/backend:/app
+      - /app/node_modules
+      - uploads_data:/app/uploads
+    networks:
+      - orbiwork_network
+
+  frontend:
+    build:
+      context: ./app/frontend
+      dockerfile: Dockerfile
+    container_name: orbiwork_frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - '3000:3000'
+    depends_on:
+      - backend
+    networks:
+      - orbiwork_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: orbiwork_nginx
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - orbiwork_network
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads_data:
+
+networks:
+  orbiwork_network:
+    driver: bridge
